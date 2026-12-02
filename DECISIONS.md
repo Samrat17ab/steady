@@ -43,7 +43,7 @@ Next.js static export emits inline bootstrap scripts and can't attach per-reques
 - **Reorder** within one rhythm view keeps the habits' existing sort slots, so other rhythms' order is untouched.
 - **Weekly target count** uses check-ins on any day in the week; a weekly habit can hold at most one check-in per day.
 - **Habits screen route:** `/habits` (the landing page is `/`).
-- **Tasks drag and drop** is covered by unit-level logic and manual testing; the e2e suite covers add, complete, edit, move, and copy yesterday, but not pointer dragging between cards.
+- **Scheduler:** a small Cloudflare Worker (`cron-worker/`, cron `*/15 * * * *`) calls `POST /steady/api/cron/tick` instead of cron-job.org, so everything stays on one Cloudflare account.
 
 ## Portfolio integration
 

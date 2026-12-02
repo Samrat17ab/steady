@@ -13,3 +13,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Production secrets, kept on this machine only
+.secrets/

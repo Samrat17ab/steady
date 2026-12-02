@@ -1,0 +1,12 @@
+# Calls the Steady scheduler every 15 minutes (Workers free-tier cron trigger).
+# Secret: CRON_SECRET (same value as the steady-habits Pages project CRON_SECRET).
+name = "steady-cron"
+main = "index.js"
+compatibility_date = "2026-09-25"
+workers_dev = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+TICK_URL = "https://samratlamsal24.com.np/steady/api/cron/tick"

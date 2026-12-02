@@ -69,6 +69,31 @@ test("tasks: add, complete, edit, move to tomorrow, copy yesterday", async ({ pa
   }
 });
 
+test("tasks: drag a task to another day's card", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/steady/tasks");
+  const todayCard = page.locator("section.border-accent");
+  const target = todayCard.locator("xpath=following-sibling::section[1]");
+  await expect(todayCard).toBeVisible();
+  test.skip((await target.count()) === 0, "today is the last day of the week");
+  await todayCard.getByPlaceholder("Add task").fill("Drag me");
+  await todayCard.getByPlaceholder("Add task").press("Enter");
+  const row = todayCard.getByRole("listitem").filter({ hasText: "Drag me" });
+  await expect(row.getByRole("button", { name: "Reorder Drag me" })).toBeAttached();
+  await row.hover();
+  const handle = (await row.getByRole("button", { name: "Reorder Drag me" }).boundingBox())!;
+  const drop = (await target.getByPlaceholder("Add task").boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 20, handle.y + 10, { steps: 5 });
+  await page.mouse.move(drop.x + drop.width / 2, drop.y + drop.height / 2, { steps: 15 });
+  await page.mouse.up();
+  await expect(target.getByText("Drag me")).toBeVisible();
+  await expect(todayCard.getByText("Drag me")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("section.border-accent").locator("xpath=following-sibling::section[1]").getByText("Drag me")).toBeVisible();
+});
+
 test("goals: create with steps, complete steps, progress updates", async ({ page }) => {
   await signUp(page);
   await page.goto("/steady/goals");
