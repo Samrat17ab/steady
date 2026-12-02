@@ -1,6 +1,6 @@
 import { ImageResponse } from "workers-og";
-import { APP_NAME } from "../lib/config";
 import { buildHeatmap, type HeatCell } from "../lib/domain/heatmap";
+import { STONES } from "../components/brand/stones";
 import { loadHabitData } from "./db";
 import type { Env } from "./env";
 import { errorResponse, ApiError } from "./http";
@@ -56,10 +56,20 @@ export async function shareHeatmap(request: Request, env: Env): Promise<Response
     const size = Math.floor((inner - gap * (cols - 1)) / cols);
     const title = habit && showHabit ? habit.name : `${year} in habits`;
     const host = new URL(env.APP_URL || url.origin).host;
+    // STEADY wordmark: Poppins capitals with the four stones standing in for the "A".
+    const logo = (fontSize: number): El => {
+      const cap = fontSize * 0.7;
+      const k = cap / 172;
+      const stones = h(
+        { position: "relative", width: cap, height: cap, margin: `0 ${fontSize * 0.06}px ${fontSize * 0.2}px` },
+        STONES.map((st) => h({ position: "absolute", left: (st.cx - st.rx) * k, top: (st.cy - st.ry) * k, width: 2 * st.rx * k, height: 2 * st.ry * k, borderRadius: "50%", background: `rgb(${ACCENT})` })),
+      );
+      return h({ alignItems: "flex-end", fontFamily: "Poppins", fontWeight: 700, fontSize, lineHeight: 1, color: "#F2F4F8" }, [h({}, "STE"), stones, h({}, "DY")]);
+    };
     const stat = (label: string, value: string) =>
       h({ flexDirection: "column", gap: 8 }, [h({ fontSize: 72, fontWeight: 700, color: "#F2F4F8" }, value), h({ fontSize: 26, color: "#8A92A3", letterSpacing: 3 }, label)]);
     const header: El[] = [
-      h({ alignItems: "center", gap: 14, fontSize: 30, color: "#8A92A3" }, [h({ width: 22, height: 22, borderRadius: 11, background: `rgb(${ACCENT})` }), APP_NAME]),
+      logo(40),
       h({ fontSize: 84, fontWeight: 700, lineHeight: 1.05 }, title),
     ];
     if (showName && session.user.display_name) header.push(h({ fontSize: 34, color: "#8A92A3" }, session.user.display_name));
@@ -74,7 +84,10 @@ export async function shareHeatmap(request: Request, env: Env): Promise<Response
     ]);
 
     const fontUrl = (w: number) => new URL(`/steady/fonts/space-grotesk-${w}.woff`, url.origin);
-    const [regular, bold] = await Promise.all([500, 700].map(async (w) => (await env.ASSETS.fetch(fontUrl(w))).arrayBuffer()));
+    const [regular, bold, poppins] = await Promise.all([
+      ...[500, 700].map(async (w) => (await env.ASSETS.fetch(fontUrl(w))).arrayBuffer()),
+      env.ASSETS.fetch(new URL("/steady/fonts/poppins-700.woff", url.origin)).then((r) => r.arrayBuffer()),
+    ]);
     const res = new ImageResponse(tree as unknown as React.ReactNode, {
       width,
       height,
@@ -82,6 +95,7 @@ export async function shareHeatmap(request: Request, env: Env): Promise<Response
       fonts: [
         { name: "Space Grotesk", data: regular, weight: 500, style: "normal" },
         { name: "Space Grotesk", data: bold, weight: 700, style: "normal" },
+        { name: "Poppins", data: poppins, weight: 700, style: "normal" },
       ],
     });
     const headers = new Headers(res.headers);

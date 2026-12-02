@@ -36,8 +36,9 @@ export function Onboarding({ user }: { user: Me }) {
         }
       }
       await api("/me", { method: "PATCH", body: skipAll ? { onboarded: true } : { timezone: tz, weekStart: Number(weekStart), onboarded: true } });
-      await qc.invalidateQueries();
+      // Close first; refreshing the screens can happen behind it.
       setOpen(false);
+      void qc.invalidateQueries();
     } catch (e) {
       setError(errorMessage(e));
     } finally {

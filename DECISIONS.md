@@ -53,3 +53,7 @@ Next.js static export emits inline bootstrap scripts and can't attach per-reques
 ## No reminders
 
 The owner chose to have **no reminders of any kind** (no Web Push, no email), to avoid running a mail sender. The streak-at-risk rule (8D) survives only as the in-app banner on Today. The push endpoints, Settings section, onboarding step and service-worker push handlers were removed; the service worker remains only so the app can be installed, and it unsubscribes any push subscription left from earlier versions. The scheduler still runs every 15 minutes for auto-freezes and cleanup.
+
+## Brand
+
+The logo is the owner's "stacked stones" STEADY wordmark (Poppins Bold capitals with four balanced stones in place of the "A"). Adapted to the dark theme: letters in the text colour (#F2F4F8) and stones in the single accent blue (#3D8BFD). The stone geometry lives once in `components/brand/stones.ts` and is reused by the React logo (`components/brand/logo.tsx`), the share image and `scripts/make-icons.mjs`. The stones alone are the app icon, favicon and header mark. Poppins is used only for the logo; the UI keeps Space Grotesk and Inter.

@@ -9,6 +9,7 @@ import { registerServiceWorker } from "@/lib/push-client";
 import { useMe, useOnline } from "@/lib/hooks";
 import { cn } from "../ui/primitives";
 import { Onboarding } from "./onboarding";
+import { Logo } from "../brand/logo";
 
 const NAV = [
   { href: "/today", label: "Today", icon: House },
@@ -61,7 +62,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <header className="sticky top-0 z-40 border-b border-transparent bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1328px] items-center justify-between gap-4 px-4 md:h-20 md:px-6">
-          <h1 className="min-w-0 truncate font-display text-lg font-bold uppercase tracking-wide md:w-48">{title}</h1>
+          <div className="flex min-w-0 items-center md:w-48">
+            {/* The STEADY wordmark on every screen; the page name stays as the (visually hidden) heading. */}
+            <Link href="/today" className="rounded-md text-[22px] md:text-2xl">
+              <Logo />
+            </Link>
+            <h1 className="sr-only">{title}</h1>
+          </div>
           <nav aria-label="Main" className="hidden rounded-full border border-border bg-surface p-1.5 md:flex">
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = pathname.startsWith(href);

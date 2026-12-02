@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Download, Eye, EyeOff } from "lucide-react";
+import { Logo } from "../brand/logo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/config";
@@ -10,11 +11,8 @@ export const PORTFOLIO_URL = process.env.NEXT_PUBLIC_PORTFOLIO_URL || "https://s
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight ${className}`}>
-      <span className="grid size-8 place-items-center rounded-full bg-accent text-on-accent" aria-hidden>
-        <Check className="size-4.5" strokeWidth={3} />
-      </span>
-      {APP_NAME}
+    <Link href="/" className={`inline-flex items-center rounded-lg text-[26px] ${className}`}>
+      <Logo />
     </Link>
   );
 }

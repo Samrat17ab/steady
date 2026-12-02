@@ -1,6 +1,7 @@
 import { Activity, Grid3x3, Snowflake } from "lucide-react";
 import Link from "next/link";
 import { PORTFOLIO_URL, Wordmark } from "@/components/auth/auth-ui";
+import { Logo } from "@/components/brand/logo";
 import { APP_NAME, APP_TAGLINE, withBase } from "@/lib/config";
 
 const FEATURES = [
@@ -26,7 +27,7 @@ export default function Landing() {
 
       <main className="mx-auto max-w-[1280px] px-4 md:px-6">
         <section className="flex flex-col items-center pb-12 pt-10 text-center md:pt-20">
-          <p className="micro mb-5">{APP_NAME} · habit tracker</p>
+          <Logo className="mb-8 text-[52px] md:text-[76px]" />
           <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{APP_TAGLINE}</h1>
           <p className="mt-5 max-w-xl text-base text-muted md:text-lg">Check in in seconds, keep streaks without guilt, and learn which habits make your days better.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
