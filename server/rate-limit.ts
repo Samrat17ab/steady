@@ -3,7 +3,8 @@ import { LOCKOUT_WINDOW_MS, lockoutState } from "./auth-logic";
 import type { Env } from "./env";
 import { ApiError, uuid } from "./http";
 
-export const clientIp = (request: Request) => request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0].trim() || "local";
+// Behind the portfolio gateway the real visitor IP arrives in X-Steady-Client-IP (set by the gateway, which the middleware requires).
+export const clientIp = (request: Request) => request.headers.get("X-Steady-Client-IP") || request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0].trim() || "local";
 
 async function failures(env: Env, key: string, now: number): Promise<number[]> {
   const rows = await env.DB.prepare(

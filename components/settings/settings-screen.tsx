@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { RecoveryKeyPanel } from "@/components/auth/auth-ui";
 import { api, ApiClientError, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
+import { withBase } from "@/lib/config";
 import { currentSubscription, disablePushOnDevice, enablePushOnDevice, isIos, isStandalone, pushSupported } from "@/lib/push-client";
 import type { HabitListItem, Me } from "@/lib/types";
 import { Modal } from "../ui/overlay";
@@ -276,7 +277,7 @@ function AiTokens({ user }: { user: Me }) {
   const [name, setName] = useState("");
   const [created, setCreated] = useState<string | null>(null);
   if (user.isDemo) return <p className="text-sm text-muted">{NOT_IN_DEMO}</p>;
-  const endpoint = typeof window !== "undefined" ? `${location.origin}/api/mcp` : "/api/mcp";
+  const endpoint = typeof window !== "undefined" ? `${location.origin}${withBase("/api/mcp")}` : withBase("/api/mcp");
   const snippet = JSON.stringify({ mcpServers: { steady: { type: "http", url: endpoint, headers: { Authorization: "Bearer <your token>" } } } }, null, 2);
   return (
     <>
@@ -351,7 +352,7 @@ function DangerZone({ user }: { user: Me }) {
             e.preventDefault();
             try {
               await api("/me", { method: "DELETE", body: { password: pw || "demo", username: typed } });
-              location.assign("/");
+              location.assign(withBase("/"));
             } catch (err) {
               setError(errorMessage(err));
             }
@@ -393,10 +394,10 @@ export function SettingsScreen() {
           <p className="text-sm text-muted">{NOT_IN_DEMO}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <a href="/api/v1/export?format=json" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface-2 px-5 font-display text-sm font-semibold hover:border-border-strong">
+            <a href={withBase("/api/v1/export?format=json")} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface-2 px-5 font-display text-sm font-semibold hover:border-border-strong">
               <Download className="size-4" aria-hidden /> Export JSON
             </a>
-            <a href="/api/v1/export?format=csv" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface-2 px-5 font-display text-sm font-semibold hover:border-border-strong">
+            <a href={withBase("/api/v1/export?format=csv")} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface-2 px-5 font-display text-sm font-semibold hover:border-border-strong">
               <Download className="size-4" aria-hidden /> Export CSV
             </a>
           </div>
@@ -416,7 +417,7 @@ export function SettingsScreen() {
         className="self-center"
         onClick={async () => {
           await api("/auth/logout", { method: "POST" });
-          location.assign("/login");
+          location.assign(withBase("/login"));
         }}
       >
         <LogOut className="size-4" aria-hidden /> Log out

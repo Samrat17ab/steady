@@ -46,7 +46,7 @@ export async function runTick(request: Request, env: Env): Promise<Response> {
     const claim = await env.DB.prepare("UPDATE users SET last_nudged_date = ? WHERE id = ? AND (last_nudged_date IS NULL OR last_nudged_date != ?)").bind(nudge.today, user.id, nudge.today).run();
     if (!claim.meta.changes) continue;
     const msg = nudgeMessage(nudge.habits);
-    if (await sendToUser(env, user.id, { ...msg, url: "/today" })) result.reminders++;
+    if (await sendToUser(env, user.id, { ...msg, url: "/steady/today" })) result.reminders++;
   }
 
   // 2. Auto-freeze reconciliation for users whose local date has moved on.

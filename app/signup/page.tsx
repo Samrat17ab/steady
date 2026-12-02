@@ -9,6 +9,7 @@ import { TimezoneSelect } from "@/components/ui/timezone-select";
 import { api, ApiClientError } from "@/lib/api";
 import { passwordProblem, usernameProblem } from "@/lib/domain/auth-rules";
 import { useDebounced, useLocalTimezone } from "@/lib/hooks";
+import { withBase } from "@/lib/config";
 
 export default function SignupPage() {
   const detectedTz = useLocalTimezone();
@@ -82,7 +83,7 @@ export default function SignupPage() {
   if (result) {
     return (
       <AuthCard title="Save your recovery key" subtitle={`Account created for ${result.username}.`}>
-        <RecoveryKeyPanel recoveryKey={result.recoveryKey} username={result.username} onContinue={() => location.assign("/today")} />
+        <RecoveryKeyPanel recoveryKey={result.recoveryKey} username={result.username} onContinue={() => location.assign(withBase("/today"))} />
       </AuthCard>
     );
   }

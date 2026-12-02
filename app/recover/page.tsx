@@ -6,6 +6,7 @@ import { AuthCard, PasswordToggle, RecoveryKeyPanel, StrengthMeter, useStrength 
 import { Button, Field } from "@/components/ui/primitives";
 import { api, ApiClientError } from "@/lib/api";
 import { passwordProblem } from "@/lib/domain/auth-rules";
+import { withBase } from "@/lib/config";
 
 export default function RecoverPage() {
   const [username, setUsername] = useState("");
@@ -39,7 +40,7 @@ export default function RecoverPage() {
   if (newKey) {
     return (
       <AuthCard title="Your new recovery key" subtitle="Your password is reset and other devices are signed out. Your old key no longer works.">
-        <RecoveryKeyPanel recoveryKey={newKey} username={username.toLowerCase()} onContinue={() => location.assign("/today")} />
+        <RecoveryKeyPanel recoveryKey={newKey} username={username.toLowerCase()} onContinue={() => location.assign(withBase("/today"))} />
       </AuthCard>
     );
   }

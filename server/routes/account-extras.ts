@@ -32,7 +32,7 @@ export async function unsubscribe(ctx: AuthedCtx) {
 
 export async function testPush(ctx: AuthedCtx) {
   notInDemo(ctx.session);
-  const sent = await sendToUser(ctx.env, ctx.session.user.id, { title: "Reminders are on", body: "This is how a streak-at-risk reminder will look.", url: "/today" });
+  const sent = await sendToUser(ctx.env, ctx.session.user.id, { title: "Reminders are on", body: "This is how a streak-at-risk reminder will look.", url: "/steady/today" });
   if (!sent) throw new ApiError(409, "no_subscription", "Enable reminders on this device first.");
   return json({ sent });
 }

@@ -10,5 +10,5 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://localhost:8789", timezoneId: "Asia/Kathmandu", trace: "retain-on-failure" },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 1000 } } }],
-  webServer: { command: "node scripts/e2e-server.mjs", url: "http://localhost:8789/privacy", timeout: 180_000, reuseExistingServer: false },
+  webServer: { command: "node scripts/e2e-server.mjs", url: "http://localhost:8789/steady/privacy", timeout: 180_000, reuseExistingServer: false },
 });

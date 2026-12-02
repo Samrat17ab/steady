@@ -6,7 +6,7 @@ export const PASSWORD = "quiet-harbor-lantern-58";
 /** Create an account through the UI and land on Today (onboarding skipped unless asked). */
 export async function signUp(page: Page, opts: { onboarding?: "skip" | "finish" } = {}) {
   const username = uniq();
-  await page.goto("/signup");
+  await page.goto("/steady/signup");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
@@ -23,7 +23,7 @@ export async function signUp(page: Page, opts: { onboarding?: "skip" | "finish" 
 }
 
 export async function startDemo(page: Page) {
-  await page.goto("/demo");
+  await page.goto("/steady/demo");
   await page.waitForURL("**/today", { timeout: 30_000 });
   await expect(page.getByText("You're in a demo.")).toBeVisible();
 }

@@ -47,6 +47,7 @@ Next.js static export emits inline bootstrap scripts and can't attach per-reques
 
 ## Portfolio integration
 
-- The app is deployed as its **own Cloudflare Pages project** at a subdomain (default `habits.samratlamsal24.com.np`). The portfolio links to it and shares no code or cookies.
+- The app is deployed as its **own Cloudflare Pages project** (`steady-habits`) but is served only at **`samratlamsal24.com.np/steady`**, as the owner asked. Next.js `basePath: "/steady"`; the portfolio's gateway function proxies `/steady/*` with a shared secret header, and this app redirects any request without it to the canonical URL. The session cookie is `Path=/steady`, so it never reaches the rest of the portfolio, and the gateway forwards only Steady's cookie. Rate limits use the visitor IP the gateway forwards (`X-Steady-Client-IP`).
+- The portfolio's project card gained an optional `href`: when set, the card opens it directly (Steady → `/steady`) instead of the case-study page.
 - The portfolio's project cards have no cover images, so the card matches the existing ones (title, kicker, summary, links) instead of adding a screenshot. The landing page here uses the real screenshot.
 - Admin: the portfolio admin panel gets a **Habits** tab. Its Pages Function (`functions/api/habits-admin/[[path]].ts`) checks the portfolio owner's existing admin session, then calls this app's `/api/admin/*` with a shared bearer secret (`ADMIN_API_TOKEN`) server-to-server. The secret never reaches a browser.

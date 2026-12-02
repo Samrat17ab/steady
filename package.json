@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/fix-export.mjs",
+    "build": "next build && node scripts/postbuild.mjs",
     "preview": "next build && wrangler pages dev out --port 8788",
     "pages:dev": "wrangler pages dev out --port 8788",
     "db:migrate:local": "wrangler d1 migrations apply steady-db --local",

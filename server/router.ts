@@ -82,7 +82,7 @@ add("GET", "/export", extras.exportData);
 
 export async function handleApi(request: Request, env: Env, waitUntil: Ctx["waitUntil"]): Promise<Response> {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/^\/api\/v1/, "").replace(/\/$/, "") || "/";
+  const path = url.pathname.replace(/^\/steady\/api\/v1/, "").replace(/\/$/, "") || "/";
   try {
     checkOrigin(env, request);
     let methodMismatch = false;

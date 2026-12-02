@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "./api";
+import { BASE_PATH, withBase } from "./config";
 
 export const isIos = () => typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent);
 export const isStandalone = () =>
@@ -16,7 +17,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;
   try {
-    return await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    return await navigator.serviceWorker.register(withBase("/sw.js"), { scope: `${BASE_PATH}/` });
   } catch {
     return null;
   }
@@ -38,7 +39,7 @@ export async function enablePushOnDevice(vapidPublicKey: string | null): Promise
 
 export async function currentSubscription(): Promise<PushSubscription | null> {
   if (!pushSupported()) return null;
-  const reg = await navigator.serviceWorker.getRegistration("/");
+  const reg = await navigator.serviceWorker.getRegistration(`${BASE_PATH}/`);
   return (await reg?.pushManager.getSubscription()) ?? null;
 }
 

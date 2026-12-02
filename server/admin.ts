@@ -27,7 +27,7 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
       throw new ApiError(401, "unauthorized", "Unauthorized.");
     }
     const url = new URL(request.url);
-    const path = url.pathname.replace(/^\/api\/admin/, "").replace(/\/$/, "");
+    const path = url.pathname.replace(/^\/steady\/api\/admin/, "").replace(/\/$/, "");
     const m = request.method;
     const db = env.DB;
     const now = Date.now();

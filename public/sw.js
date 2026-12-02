@@ -1,5 +1,5 @@
 // Service worker: Web Push reminders only. No offline data caching.
-const ICON = "/icons/icon-192.png";
+const ICON = "/steady/icons/icon-192.png";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open("steady-icons-v1").then((c) => c.add(ICON)).then(() => self.skipWaiting()));
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Steady", body: "", url: "/today" };
+  let data = { title: "Steady", body: "", url: "/steady/today" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {
@@ -21,7 +21,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/today", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/steady/today", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {

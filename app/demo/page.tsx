@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AuthCard } from "@/components/auth/auth-ui";
 import { Button } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/api";
+import { withBase } from "@/lib/config";
 
 /** /demo is a shareable link. Data is only ever created by the POST, never by the GET. */
 export default function DemoPage() {
@@ -16,7 +17,7 @@ export default function DemoPage() {
     setError(null);
     try {
       await api("/demo", { method: "POST", body: { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
-      location.replace("/today");
+      location.replace(withBase("/today"));
     } catch (e) {
       setError(errorMessage(e));
       setState("error");

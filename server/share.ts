@@ -73,7 +73,7 @@ export async function shareHeatmap(request: Request, env: Env): Promise<Response
       h({ fontSize: 26, color: "#767F92" }, host),
     ]);
 
-    const fontUrl = (w: number) => new URL(`/fonts/space-grotesk-${w}.woff`, url.origin);
+    const fontUrl = (w: number) => new URL(`/steady/fonts/space-grotesk-${w}.woff`, url.origin);
     const [regular, bold] = await Promise.all([500, 700].map(async (w) => (await env.ASSETS.fetch(fontUrl(w))).arrayBuffer()));
     const res = new ImageResponse(tree as unknown as React.ReactNode, {
       width,

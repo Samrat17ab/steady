@@ -4,14 +4,15 @@ import type { UserRow } from "./db";
 import type { Env } from "./env";
 import { ApiError, uuid } from "./http";
 
-const SECURE_NAME = "__Host-session";
-const DEV_NAME = "session";
+// Scoped to /steady so the cookie never reaches the rest of samratlamsal24.com.np.
+const SECURE_NAME = "__Secure-steady_session";
+const DEV_NAME = "steady_session";
 
 const isHttps = (request: Request) => new URL(request.url).protocol === "https:";
 
 export function readSessionToken(request: Request): string | null {
   const cookie = request.headers.get("Cookie") ?? "";
-  const m = cookie.match(/(?:^|;\s*)(?:__Host-session|session)=([A-Za-z0-9_-]{20,})/);
+  const m = cookie.match(/(?:^|;\s*)(?:__Secure-steady_session|steady_session)=([A-Za-z0-9_-]{20,})/);
   return m?.[1] ?? null;
 }
 
@@ -19,7 +20,7 @@ export function sessionCookie(request: Request, token: string, expiresAt: number
   const secure = isHttps(request);
   const name = secure ? SECURE_NAME : DEV_NAME;
   const maxAge = expiresAt === null ? 0 : Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
-  return `${name}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
+  return `${name}=${token}; Path=/steady; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
 
 export const clearCookie = (request: Request) => sessionCookie(request, "", null);

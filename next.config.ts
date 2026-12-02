@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 // Pages Functions in /functions provide the API.
 const nextConfig: NextConfig = {
   output: "export",
+  basePath: "/steady",
   images: { unoptimized: true },
   turbopack: { root: path.join(import.meta.dirname) },
 };

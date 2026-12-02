@@ -1,6 +1,6 @@
 # Steady
 
-One calm dashboard for your habits, tasks and goals. Steady forgives missed days with weekly streak freezes and "minimum version" check-ins, and shows which habits actually change your energy, focus and motivation.
+Live at **https://samratlamsal24.com.np/steady**. One calm dashboard for your habits, tasks and goals. Steady forgives missed days with weekly streak freezes and "minimum version" check-ins, and shows which habits actually change your energy, focus and motivation.
 
 ![The Habits grid: a month of daily habits with blue check dots, a daily score line and streak stats](public/screenshot-habits.webp)
 
@@ -56,7 +56,8 @@ Set these as **encrypted variables** on the Cloudflare Pages project (and in `.d
 
 | Variable | Purpose |
 |---|---|
-| `APP_URL` | Public URL, e.g. `https://habits.samratlamsal24.com.np`. Used for origin checks and share-image footer. |
+| `APP_URL` | `https://samratlamsal24.com.np` (in `wrangler.toml`). Used for origin checks, the canonical redirect and the share-image footer. |
+| `PROXY_SECRET` | Shared with the portfolio gateway (`STEADY_PROXY_SECRET`). Requests without it are redirected to the canonical URL. |
 | `PORTFOLIO_URL` | Back-to-portfolio link (set in `wrangler.toml`). |
 | `SIGNUP_MODE` | `open` or `closed`. Default for the admin-panel switch (`wrangler.toml`). |
 | `DEMO_ENABLED` | `true` or `false`. Default for the admin-panel switch (`wrangler.toml`). |
@@ -67,21 +68,25 @@ Set these as **encrypted variables** on the Cloudflare Pages project (and in `.d
 
 App name, default week start, default reminder time and the accent colour are constants in `lib/config.ts`.
 
+## How it is served
+
+The app is built with Next.js `basePath: "/steady"` and deployed as its own Pages project (`steady-habits`). The portfolio (`samrat-lamsal-portfolio`) owns the domain; its Pages Function `functions/steady/[[path]].ts` forwards `samratlamsal24.com.np/steady/*` to this project, adding `X-Steady-Proxy` (shared secret `PROXY_SECRET`) and the visitor IP. This app's middleware sends any request without that header to `https://samratlamsal24.com.np/steady`, so the `pages.dev` address is never used directly. The session cookie is scoped to `Path=/steady`.
+
 ## Deploy (Cloudflare, free tier)
 
 1. **Database**: `npx wrangler login`, then `npx wrangler d1 create steady-db`. Paste the printed `database_id` into `wrangler.toml`.
 2. **Migrate**: `npm run db:migrate:remote`. It's safe to run again on every deploy; applied migrations are skipped.
 3. **Pages project**: push this repo to GitHub. In Cloudflare → Workers & Pages → Create → Pages → connect the repo. Build command `npm run build`, output directory `out`. Or run `npx wrangler pages deploy out` from your machine.
 4. **Secrets**: add the variables above (Settings → Variables and secrets, encrypted). Generate them with `node scripts/generate-secrets.mjs`.
-5. **Owner account**: in the portfolio admin panel, open Habit tracker → Create an account. Or run `APP_URL=… ADMIN_API_TOKEN=… OWNER_USERNAME=… OWNER_PASSWORD=… npm run create-owner`, save the recovery key, then remove `OWNER_PASSWORD` from your shell.
-6. **Scheduler**: on cron-job.org create a job that runs every 15 minutes, `POST https://<APP_URL>/api/cron/tick` with header `Authorization: Bearer <CRON_SECRET>`. Check that its log shows 200.
-7. **Domain**: Pages project → Custom domains → add `habits.samratlamsal24.com.np`, then create the CNAME it shows at your DNS provider and wait for HTTPS.
+5. **Gateway**: set `PROXY_SECRET` here and the same value as `STEADY_PROXY_SECRET` on the portfolio project, plus `STEADY_ORIGIN` (this project's `pages.dev` URL) in the portfolio's `wrangler.toml`.
+6. **Owner account**: in the portfolio admin panel, open Habit tracker → Create an account. Or run `APP_URL=… ADMIN_API_TOKEN=… OWNER_USERNAME=… OWNER_PASSWORD=… npm run create-owner`, save the recovery key, then remove `OWNER_PASSWORD` from your shell.
+7. **Scheduler**: on cron-job.org (or a Cloudflare Worker cron trigger) run every 15 minutes: `POST https://samratlamsal24.com.np/steady/api/cron/tick` with header `Authorization: Bearer <CRON_SECRET>`. Check that its log shows 200.
 8. **Portfolio**: set the portfolio's `HABITS_ADMIN_TOKEN` secret to the same value as `ADMIN_API_TOKEN` and deploy the portfolio. In its admin panel, open Habit tracker → Add Steady to Projects, then publish.
 9. **Smoke test**: sign up, try the demo, check in a habit, send a test notification, download a share image, and confirm the cron log.
 
 ## AI assistant (MCP)
 
-Settings → AI assistant → Create token, then point any MCP client at `https://<APP_URL>/api/mcp` with `Authorization: Bearer <token>`. The endpoint uses stateless Streamable HTTP and allows 60 calls a minute per token. Tools: `get_today`, `list_habits`, `get_habit_stats`, `log_habit`, `list_tasks`, `add_task`, `set_task_done`, `log_mindset`, `get_insights_summary`, `get_mindset_correlations`.
+Settings → AI assistant → Create token, then point any MCP client at `https://samratlamsal24.com.np/steady/api/mcp` with `Authorization: Bearer <token>`. The endpoint uses stateless Streamable HTTP and allows 60 calls a minute per token. Tools: `get_today`, `list_habits`, `get_habit_stats`, `log_habit`, `list_tasks`, `add_task`, `set_task_done`, `log_mindset`, `get_insights_summary`, `get_mindset_correlations`.
 
 ## Privacy
 

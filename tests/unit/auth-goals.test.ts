@@ -22,9 +22,10 @@ describe("auth helpers", () => {
 
   it("formats recovery keys and sanitises next", () => {
     expect(formatRecoveryKey("ABCDEFGHIJKLMNOPQRSTUVWX")).toBe("ABCD-EFGH-IJKL-MNOP-QRST-UVWX");
-    expect(safeNext("//evil.com")).toBe("/today");
-    expect(safeNext("https://evil.com")).toBe("/today");
-    expect(safeNext("/habits?view=weekly")).toBe("/habits?view=weekly");
+    expect(safeNext("//evil.com")).toBe("/steady/today");
+    expect(safeNext("https://evil.com")).toBe("/steady/today");
+    expect(safeNext("/elsewhere")).toBe("/steady/today");
+    expect(safeNext("/steady/habits?view=weekly")).toBe("/steady/habits?view=weekly");
   });
 
   it("locks out after 5 failures within 15 minutes", () => {

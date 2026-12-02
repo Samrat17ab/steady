@@ -4,16 +4,16 @@ import { PASSWORD, signUp, startDemo } from "./helpers";
 test("demo: seeded data, insights scrubbing, correlations, share image", async ({ page, request }) => {
   await startDemo(page);
   await expect(page.getByRole("listitem").filter({ hasText: "No social media" }).first()).toBeVisible();
-  await page.goto("/insights");
+  await page.goto("/steady/insights");
   await expect(page.getByText(/On days you do/).first()).toBeVisible();
   const chart = page.locator(".recharts-surface").first();
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6);
   await expect(page.locator(".recharts-tooltip-wrapper").getByText(/%|—/)).toBeVisible();
-  const png = await page.request.get("/api/share/heatmap?format=square");
+  const png = await page.request.get("/steady/api/share/heatmap?format=square");
   expect(png.status()).toBe(200);
   expect(png.headers()["content-type"]).toBe("image/png");
-  expect((await request.get("/api/share/heatmap")).status()).toBe(401);
+  expect((await request.get("/steady/api/share/heatmap")).status()).toBe(401);
 });
 
 test("habits: backfill a past day, minimum by keyboard, done via the cell menu", async ({ page }) => {
@@ -24,7 +24,7 @@ test("habits: backfill a past day, minimum by keyboard, done via the cell menu",
   const start = new Date(Date.now() - 5 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" });
   await page.getByLabel("Start date").fill(start);
   await page.getByRole("button", { name: "Add habit" }).click();
-  await page.goto("/habits");
+  await page.goto("/steady/habits");
   const empty = page.getByRole("button", { name: /^Stretch, .*, not done$/ });
   await expect(empty.first()).toBeVisible();
   const before = await empty.count();
@@ -41,7 +41,7 @@ test("habits: backfill a past day, minimum by keyboard, done via the cell menu",
 
 test("tasks: add, complete, edit, move to tomorrow, copy yesterday", async ({ page }) => {
   await signUp(page);
-  await page.goto("/tasks");
+  await page.goto("/steady/tasks");
   const todayCard = page.locator("section.border-accent");
   const add = todayCard.getByPlaceholder("Add task");
   await add.fill("Write report");
@@ -71,7 +71,7 @@ test("tasks: add, complete, edit, move to tomorrow, copy yesterday", async ({ pa
 
 test("goals: create with steps, complete steps, progress updates", async ({ page }) => {
   await signUp(page);
-  await page.goto("/goals");
+  await page.goto("/steady/goals");
   await page.getByRole("button", { name: "New goal" }).first().click();
   await page.getByLabel("Title").fill("Learn Spanish");
   for (const s of ["Book a class", "Finish level 1"]) {
@@ -88,11 +88,11 @@ test("goals: create with steps, complete steps, progress updates", async ({ page
 
 test("settings: change timezone, export JSON, delete account", async ({ page }) => {
   const { username } = await signUp(page);
-  await page.goto("/settings");
+  await page.goto("/steady/settings");
   await page.getByLabel("Timezone").fill("America/Los_Angeles");
   await page.getByLabel("Timezone").locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
-  const res = await page.request.get("/api/v1/export?format=json");
+  const res = await page.request.get("/steady/api/v1/export?format=json");
   expect(res.status()).toBe(200);
   expect((await res.json()).user.timezone).toBe("America/Los_Angeles");
   await page.getByRole("button", { name: "Delete account" }).click();
@@ -100,5 +100,5 @@ test("settings: change timezone, export JSON, delete account", async ({ page }) 
   await dialog.getByLabel("Current password").fill(PASSWORD);
   await dialog.getByLabel(/Type your username/).fill(username);
   await dialog.getByRole("button", { name: "Delete everything" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
+  await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === "/steady");
 });

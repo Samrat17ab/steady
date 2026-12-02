@@ -2,6 +2,11 @@
 // switch lives here so the whole app reads it from one place.
 
 export const APP_NAME = "Steady";
+
+/** The app is served under samratlamsal24.com.np/steady (Next.js basePath). */
+export const BASE_PATH = "/steady";
+/** Prefix a site path for places Next.js does not rewrite (fetch, <a>, img, location.*). */
+export const withBase = (path: string) => `${BASE_PATH}${path}`;
 export const APP_TAGLINE = "One calm dashboard for your habits, tasks and goals";
 export const DEFAULT_WEEK_START: 0 | 1 = 0; // 0 = Sunday, 1 = Monday
 export const DEFAULT_NUDGE_TIME = "20:00";

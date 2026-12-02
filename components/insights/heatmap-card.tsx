@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Copy, Download, Share2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { BASE_PATH } from "@/lib/config";
 import { formatPercent } from "@/lib/domain/completion";
 import { longDate, WEEKDAY_SHORT } from "@/lib/domain/dates";
 import type { Heatmap, HeatCell } from "@/lib/domain/heatmap";
@@ -47,7 +48,7 @@ function ShareDialog({ open, onOpenChange, year, habit, habitName }: { open: boo
   const [format, setFormat] = useState<"portrait" | "square" | "story">("portrait");
   const [showName, setShowName] = useState(false);
   const [showHabit, setShowHabit] = useState(true);
-  const src = `/api/share/heatmap?year=${year}&habit=${habit}&format=${format}&showName=${showName ? 1 : 0}&showHabit=${showHabit ? 1 : 0}`;
+  const src = `${BASE_PATH}/api/share/heatmap?year=${year}&habit=${habit}&format=${format}&showName=${showName ? 1 : 0}&showHabit=${showHabit ? 1 : 0}`;
   const [loaded, setLoaded] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const getBlob = async () => {

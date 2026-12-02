@@ -6,7 +6,7 @@ if (!ADMIN_API_TOKEN || !OWNER_USERNAME || !OWNER_PASSWORD) {
   console.error("Set ADMIN_API_TOKEN, OWNER_USERNAME and OWNER_PASSWORD (and APP_URL for production).");
   process.exit(1);
 }
-const res = await fetch(new URL("/api/admin/users", APP_URL), {
+const res = await fetch(new URL("/steady/api/admin/users", APP_URL), {
   method: "POST",
   headers: { Authorization: `Bearer ${ADMIN_API_TOKEN}`, "Content-Type": "application/json" },
   body: JSON.stringify({ username: OWNER_USERNAME, password: OWNER_PASSWORD, timezone: OWNER_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone }),

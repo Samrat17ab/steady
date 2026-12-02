@@ -14,6 +14,8 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  /** Shared with the portfolio gateway; when set, requests without it are sent to APP_URL. */
+  PROXY_SECRET?: string;
 }
 
 export interface Ctx {

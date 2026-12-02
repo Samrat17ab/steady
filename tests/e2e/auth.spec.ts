@@ -18,22 +18,22 @@ test("sign up, save key, onboard, check a habit, streak 1, undo", async ({ page 
 
 test("signed-out visits redirect to login and return after login", async ({ page, context }) => {
   const { username } = await signUp(page);
-  await page.goto("/settings");
+  await page.goto("/steady/settings");
   await page.getByRole("button", { name: "Log out", exact: true }).click();
   await page.waitForURL("**/login");
-  await page.goto("/insights");
-  await expect(page).toHaveURL(/\/login\?next=%2Finsights/);
+  await page.goto("/steady/insights");
+  await expect(page).toHaveURL(/\/login\?next=%2Fsteady%2Finsights/);
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL("**/insights");
-  expect((await context.cookies()).some((c) => c.name === "session" && c.httpOnly)).toBe(true);
+  expect((await context.cookies()).some((c) => c.name === "steady_session" && c.httpOnly && c.path === "/steady")).toBe(true);
 });
 
 test("generic error and lockout after 5 failures", async ({ page }) => {
   const { username } = await signUp(page);
   await page.context().clearCookies();
-  await page.goto("/login");
+  await page.goto("/steady/login");
   for (let i = 0; i < 5; i++) {
     await page.getByLabel("Username").fill(username);
     await page.getByLabel("Password", { exact: true }).fill("not-the-password");
@@ -50,7 +50,7 @@ test("generic error and lockout after 5 failures", async ({ page }) => {
 test("recover with the recovery key", async ({ page }) => {
   const { username, key } = await signUp(page);
   await page.context().clearCookies();
-  await page.goto("/recover");
+  await page.goto("/steady/recover");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Recovery key").fill(key);
   await page.getByLabel("New password").fill("amber-meadow-violin-73");

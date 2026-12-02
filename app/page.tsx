@@ -1,7 +1,7 @@
 import { Activity, Grid3x3, Snowflake } from "lucide-react";
 import Link from "next/link";
 import { PORTFOLIO_URL, Wordmark } from "@/components/auth/auth-ui";
-import { APP_NAME, APP_TAGLINE } from "@/lib/config";
+import { APP_NAME, APP_TAGLINE, withBase } from "@/lib/config";
 
 const FEATURES = [
   { icon: Grid3x3, title: "One grid for every rhythm", body: "Daily, weekly and monthly habits side by side, with glowing check dots and a score line for every day." },
@@ -42,7 +42,7 @@ export default function Landing() {
         <div className="card overflow-hidden p-2 md:p-3">
           {/* Real screenshot of the Habits grid from a demo account (scripts/capture-screenshot.mjs). */}
           <picture>
-            <img src="/screenshot-habits.webp" width={1600} height={1000} alt={`The ${APP_NAME} Habits grid: a month of daily habits with blue check dots, a daily score line and streak stats`} className="block h-auto w-full rounded-[14px]" />
+            <img src={withBase("/screenshot-habits.webp")} width={1600} height={1000} alt={`The ${APP_NAME} Habits grid: a month of daily habits with blue check dots, a daily score line and streak stats`} className="block h-auto w-full rounded-[14px]" />
           </picture>
         </div>
 
