@@ -2,19 +2,17 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Download, LogOut } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RecoveryKeyPanel } from "@/components/auth/auth-ui";
 import { api, ApiClientError, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
 import { withBase } from "@/lib/config";
-import { currentSubscription, disablePushOnDevice, enablePushOnDevice, isIos, isStandalone, pushSupported } from "@/lib/push-client";
 import type { HabitListItem, Me } from "@/lib/types";
 import { Modal } from "../ui/overlay";
 import { Button, Card, Dot, ErrorState, Field, Micro, Segmented, Skeleton, Toggle } from "../ui/primitives";
 import { TimezoneSelect } from "../ui/timezone-select";
 import { useToast } from "../ui/toast";
 
-const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const NOT_IN_DEMO = "Not available in the demo";
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
@@ -81,83 +79,6 @@ function ProfileAndTime({ user }: { user: Me }) {
         </div>
         <p className="text-xs text-muted">Changing these only affects how days are counted from now on. Past check-ins keep their dates.</p>
       </Section>
-    </>
-  );
-}
-
-function Reminders({ user, vapid }: { user: Me; vapid: string | null }) {
-  const save = useSaveMe();
-  const toast = useToast();
-  const [onDevice, setOnDevice] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    void currentSubscription().then((s) => setOnDevice(!!s));
-  }, []);
-  if (user.isDemo) return <p className="text-sm text-muted">{NOT_IN_DEMO}</p>;
-  const iosHint = isIos() && !isStandalone();
-  return (
-    <>
-      <Toggle checked={user.nudgeEnabled} onChange={(v) => save.mutate({ nudgeEnabled: v })} label="Streak-at-risk reminder" description="One notification per evening, only when a streak isn't checked yet." />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
-          Time
-          <select value={user.nudgeTime} onChange={(e) => save.mutate({ nudgeTime: e.target.value })} className="h-11 rounded-[13px] border border-border bg-surface-2 px-3 text-[15px] text-text">
-            {TIMES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
-          Minimum streak
-          <select value={user.nudgeMinStreak} onChange={(e) => save.mutate({ nudgeMinStreak: Number(e.target.value) })} className="h-11 rounded-[13px] border border-border bg-surface-2 px-3 text-[15px] text-text">
-            {[1, 2, 3, 5, 7, 14, 21, 30].map((n) => (
-              <option key={n} value={n}>
-                {n} day{n === 1 ? "" : "s"}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {iosHint && <p className="rounded-[13px] bg-accent-soft p-3 text-sm">On iPhone, add this app to your Home Screen first (Share → Add to Home Screen), then enable reminders here.</p>}
-      <div className="flex flex-wrap gap-2">
-        {onDevice ? (
-          <Button variant="subtle" onClick={async () => { await disablePushOnDevice(); setOnDevice(false); toast.show({ message: "Reminders turned off on this device." }); }}>
-            Turn off on this device
-          </Button>
-        ) : (
-          <Button
-            variant="subtle"
-            loading={busy}
-            disabled={!pushSupported() && !iosHint}
-            onClick={async () => {
-              setBusy(true);
-              const r = await enablePushOnDevice(vapid).catch((e) => ({ ok: false as const, reason: errorMessage(e) }));
-              setBusy(false);
-              if (r.ok) {
-                setOnDevice(true);
-                if (!user.nudgeEnabled) save.mutate({ nudgeEnabled: true });
-                toast.show({ message: "Reminders are on for this device." });
-              } else toast.show({ message: r.reason, tone: "error" });
-            }}
-          >
-            Enable on this device
-          </Button>
-        )}
-        <Button
-          variant="ghost"
-          disabled={!onDevice}
-          onClick={async () => {
-            try {
-              await api("/push/test", { method: "POST" });
-              toast.show({ message: "Test notification sent." });
-            } catch (e) {
-              toast.show({ message: errorMessage(e), tone: "error" });
-            }
-          }}
-        >
-          Send test notification
-        </Button>
-      </div>
     </>
   );
 }
@@ -375,15 +296,12 @@ export function SettingsScreen() {
   const save = useSaveMe();
   if (me.isError) return <ErrorState message="Couldn't load settings." onRetry={() => me.refetch()} />;
   if (!me.data) return <Skeleton className="h-[600px]" />;
-  const { user, sessions, vapidPublicKey } = me.data;
+  const { user, sessions } = me.data;
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <ProfileAndTime key={`${user.displayName}-${user.timezone}`} user={user} />
       <Section title="Streaks">
         <Toggle checked={user.autoFreeze} onChange={(v) => save.mutate({ autoFreeze: v })} label="Auto-freeze" description="Each daily habit gets one freeze a week. When you miss a scheduled day and your streak is 2 or more, a freeze covers it automatically. Unused freezes don't carry over." />
-      </Section>
-      <Section title="Reminder">
-        <Reminders user={user} vapid={vapidPublicKey} />
       </Section>
       <Section title="Habits">
         <Micro>Archived</Micro>

@@ -15,13 +15,12 @@ export default function Privacy() {
           <h2 className="font-display text-lg font-semibold text-text">What is stored</h2>
           <p className="mt-2">
             Your username, an optional display name, your timezone and settings, and the things you add: habits, check-ins, tasks, mindset scores, goals and monthly
-            reflections. Your password and recovery key are stored only as one-way hashes. A session cookie keeps you signed in. If you turn on reminders, your
-            device&apos;s push subscription is stored so a reminder can reach it.
+            reflections. Your password and recovery key are stored only as one-way hashes. A session cookie keeps you signed in.
           </p>
         </section>
         <section>
           <h2 className="font-display text-lg font-semibold text-text">What is not</h2>
-          <p className="mt-2">No email address, no analytics, no trackers, no ads and no third-party scripts. Nothing is shared with or sold to anyone.</p>
+          <p className="mt-2">No email address, no notifications, no analytics, no trackers, no ads and no third-party scripts. Nothing is shared with or sold to anyone.</p>
         </section>
         <section>
           <h2 className="font-display text-lg font-semibold text-text">Export or delete</h2>

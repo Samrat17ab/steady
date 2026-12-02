@@ -1,5 +1,5 @@
 // Every 15 minutes: POST the Steady tick (reminders, auto-freeze, demo cleanup).
-export default {
+const worker = {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(
       fetch(env.TICK_URL, { method: "POST", headers: { Authorization: `Bearer ${env.CRON_SECRET}` } }).then(async (r) => {
@@ -8,3 +8,5 @@ export default {
     );
   },
 };
+
+export default worker;

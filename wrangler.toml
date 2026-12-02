@@ -5,7 +5,7 @@ pages_build_output_dir = "./out"
 
 # Served only through https://samratlamsal24.com.np/steady (the portfolio's
 # gateway adds X-Steady-Proxy). Secrets are set on the Pages project:
-# CRON_SECRET, ADMIN_API_TOKEN, PROXY_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
+# CRON_SECRET, ADMIN_API_TOKEN, PROXY_SECRET.
 [vars]
 APP_URL = "https://samratlamsal24.com.np"
 SIGNUP_MODE = "open"

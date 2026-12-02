@@ -6,7 +6,6 @@ test("sign up, save key, onboard, check a habit, streak 1, undo", async ({ page 
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Pick a few starter habits")).toBeVisible();
   await dialog.getByRole("button", { name: "Continue" }).click();
-  await dialog.getByRole("button", { name: "Continue" }).click();
   await dialog.getByRole("button", { name: "Finish" }).click();
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: /Read 10 pages: mark done/ }).click();

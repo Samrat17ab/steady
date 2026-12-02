@@ -11,9 +11,6 @@ export interface Env {
   CRON_SECRET?: string;
   /** Shared secret the portfolio admin panel uses for /api/admin/*. */
   ADMIN_API_TOKEN?: string;
-  VAPID_PUBLIC_KEY?: string;
-  VAPID_PRIVATE_KEY?: string;
-  VAPID_SUBJECT?: string;
   /** Shared with the portfolio gateway; when set, requests without it are sent to APP_URL. */
   PROXY_SECRET?: string;
 }

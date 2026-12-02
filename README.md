@@ -9,7 +9,7 @@ Live at **https://samratlamsal24.com.np/steady**. One calm dashboard for your ha
 - **Tasks**: a week of day cards with rings, drag and drop, move, copy yesterday's list, and a mindset chart.
 - **Goals**: ten life areas, a balance radar, goals with steps, deadlines and linked habits.
 - **Insights**: a scrubbable trend chart, stat tiles, a leaderboard, top streaks, "what moves your mindset" correlations, a year heatmap with a share image, and monthly reflections.
-- **Extras**: installable PWA, Web Push reminders, a demo mode, JSON/CSV export, and an MCP endpoint for AI assistants.
+- **Extras**: installable PWA, a demo mode, JSON/CSV export, and an MCP endpoint for AI assistants. Steady sends no notifications or emails; the only nudge is an in-app banner on Today.
 
 ## Stack
 
@@ -34,13 +34,13 @@ All date, completion, streak, freeze, nudge and correlation logic lives in `lib/
 - **done** = 1 credit, **minimum** = 0.5 credit (both count toward streaks and period targets), **frozen** excludes the day and bridges the streak.
 - Today isn't counted against you until you check it in. Weekly and monthly habits score per period.
 - One freeze per daily habit per week, only when the streak before the missed day is 2 or more. Auto-freeze applies it for you, at most once a week.
-- A reminder is sent at most once per local day, after your chosen time, only when a streak at or above your minimum is still unchecked.
+- No reminders are sent. After 20:00 local time, Today shows an in-app banner when a streak of 2 or more is still unchecked.
 
 ## Local development
 
 ```bash
 npm install
-node scripts/generate-secrets.mjs > .dev.vars      # then add: VAPID_SUBJECT=mailto:you@example.com
+node scripts/generate-secrets.mjs > .dev.vars
 npm run db:migrate:local
 npm run preview                                    # builds and serves on http://localhost:8788
 npm run seed:local                                 # optional: an account full of sample data
@@ -63,8 +63,6 @@ Set these as **encrypted variables** on the Cloudflare Pages project (and in `.d
 | `DEMO_ENABLED` | `true` or `false`. Default for the admin-panel switch (`wrangler.toml`). |
 | `CRON_SECRET` | Bearer secret for `POST /api/cron/tick`. 32+ random characters. |
 | `ADMIN_API_TOKEN` | Shared secret the portfolio admin panel uses for `/api/admin/*`. 32+ characters. |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push keys (`node scripts/generate-secrets.mjs`). |
-| `VAPID_SUBJECT` | `mailto:` address for Web Push. Never shown in the UI. |
 
 App name, default week start, default reminder time and the accent colour are constants in `lib/config.ts`.
 
@@ -82,7 +80,7 @@ The app is built with Next.js `basePath: "/steady"` and deployed as its own Page
 6. **Owner account**: in the portfolio admin panel, open Habit tracker → Create an account. Or run `APP_URL=… ADMIN_API_TOKEN=… OWNER_USERNAME=… OWNER_PASSWORD=… npm run create-owner`, save the recovery key, then remove `OWNER_PASSWORD` from your shell.
 7. **Scheduler**: on cron-job.org (or a Cloudflare Worker cron trigger) run every 15 minutes: `POST https://samratlamsal24.com.np/steady/api/cron/tick` with header `Authorization: Bearer <CRON_SECRET>`. Check that its log shows 200.
 8. **Portfolio**: set the portfolio's `HABITS_ADMIN_TOKEN` secret to the same value as `ADMIN_API_TOKEN` and deploy the portfolio. In its admin panel, open Habit tracker → Add Steady to Projects, then publish.
-9. **Smoke test**: sign up, try the demo, check in a habit, send a test notification, download a share image, and confirm the cron log.
+9. **Smoke test**: sign up, try the demo, check in a habit, download a share image, and confirm the cron log.
 
 ## AI assistant (MCP)
 

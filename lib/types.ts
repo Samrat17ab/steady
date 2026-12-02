@@ -27,7 +27,6 @@ export interface MeResponse {
   sessions: { id: string; label: string; createdAt: number; lastSeenAt: number; current: boolean }[];
   signupOpen: boolean;
   demoEnabled: boolean;
-  vapidPublicKey: string | null;
   portfolioUrl: string | null;
 }
 

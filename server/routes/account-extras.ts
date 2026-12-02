@@ -1,41 +1,13 @@
 import { strToU8, zipSync } from "fflate";
-import { pushSubscription, tokenCreate } from "../../lib/schemas";
+import { tokenCreate } from "../../lib/schemas";
 import { randomToken, sha256hex } from "../crypto";
 import { publicUser } from "../db";
 import type { Ctx } from "../env";
 import { ApiError, json, notFound, parse, readJson, uuid } from "../http";
-import { pushConfigured, sendToUser } from "../push";
 import type { SessionInfo } from "../session";
 import { notInDemo } from "./me";
-import { z } from "zod";
 
 type AuthedCtx = Ctx & { session: SessionInfo };
-
-export async function subscribe(ctx: AuthedCtx) {
-  notInDemo(ctx.session);
-  if (!pushConfigured(ctx.env)) throw new ApiError(503, "push_unconfigured", "Reminders aren't set up on this server yet.");
-  const body = parse(pushSubscription, await readJson(ctx.request));
-  await ctx.env.DB.prepare(
-    `INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`,
-  )
-    .bind(uuid(), ctx.session.user.id, body.endpoint, body.keys.p256dh, body.keys.auth, (ctx.request.headers.get("User-Agent") ?? "").slice(0, 120), Date.now())
-    .run();
-  return json({ ok: true }, 201);
-}
-
-export async function unsubscribe(ctx: AuthedCtx) {
-  const { endpoint } = parse(z.object({ endpoint: z.string().url() }), await readJson(ctx.request));
-  await ctx.env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?").bind(endpoint, ctx.session.user.id).run();
-  return json({ ok: true });
-}
-
-export async function testPush(ctx: AuthedCtx) {
-  notInDemo(ctx.session);
-  const sent = await sendToUser(ctx.env, ctx.session.user.id, { title: "Reminders are on", body: "This is how a streak-at-risk reminder will look.", url: "/steady/today" });
-  if (!sent) throw new ApiError(409, "no_subscription", "Enable reminders on this device first.");
-  return json({ sent });
-}
 
 export async function listTokens(ctx: AuthedCtx) {
   const rows = await ctx.env.DB.prepare("SELECT id, name, last_used_at, created_at FROM api_tokens WHERE user_id = ? AND revoked_at IS NULL ORDER BY created_at DESC")

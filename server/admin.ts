@@ -5,7 +5,6 @@ import { hashSecret, randomToken, recoveryKeyRaw, safeEqual } from "./crypto";
 import { demoEnabled, signupOpen } from "./db";
 import type { Env } from "./env";
 import { ApiError, errorResponse, json, notFound, parse, readJson } from "./http";
-import { pushConfigured } from "./push";
 import { createUser } from "./routes/auth";
 
 // Server-to-server admin API. Only the portfolio's Pages Function calls it,
@@ -51,7 +50,6 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
         signupsThisWeek: n(signups),
         signupMode: (await signupOpen(env)) ? "open" : "closed",
         demoEnabled: await demoEnabled(env),
-        pushConfigured: pushConfigured(env),
         cronConfigured: !!env.CRON_SECRET,
       });
     }

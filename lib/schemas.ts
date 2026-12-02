@@ -95,7 +95,6 @@ export const mePatch = z.object({
   timezone: timezoneSchema.optional(),
   weekStart: z.union([z.literal(0), z.literal(1)]).optional(),
   autoFreeze: z.boolean().optional(),
-  nudgeEnabled: z.boolean().optional(),
   nudgeTime: z.string().regex(/^([01]\d|2[0-3]):(00|30)$/).optional(),
   nudgeMinStreak: z.number().int().min(1).max(365).optional(),
   onboarded: z.boolean().optional(),
@@ -104,8 +103,4 @@ export const mePatch = z.object({
 export const passwordChange = z.object({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(10).max(128) });
 export const passwordConfirm = z.object({ password: z.string().min(1).max(200) });
 export const deleteAccount = z.object({ password: z.string().min(1).max(200), username: z.string().min(1).max(40) });
-export const pushSubscription = z.object({
-  endpoint: z.string().url().max(1000),
-  keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(8).max(100) }),
-});
 export const tokenCreate = z.object({ name: z.string().trim().min(1).max(40) });

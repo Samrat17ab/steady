@@ -14,12 +14,10 @@ The owner asked for the tracker to use the same stack as their portfolio (`samra
 | Neon Postgres + Drizzle | Cloudflare D1 (SQLite), raw SQL, migrations in `migrations/` | Matches the portfolio, which queries D1 with raw SQL. Dates are `TEXT 'YYYY-MM-DD'`, booleans `0/1`, `jsonb`/`smallint[]` are JSON text. |
 | Postgres transactions | D1 `batch()` (atomic) | D1 has no interactive transactions. `reconcileFreezes` is pure: it computes the dates, then one batch writes them with `INSERT OR IGNORE`, so it stays idempotent. |
 | argon2id / bcrypt | PBKDF2-SHA256, 100,000 iterations, 16-byte salt (WebCrypto) | Native argon2 can't run on Workers, bcryptjs is slow on the CPU budget, and 100,000 is the most PBKDF2 iterations Workers allow. Used for passwords and recovery keys. |
-| `web-push` | `@block65/webcrypto-web-push` | `web-push` needs Node crypto; this library does VAPID + aes128gcm with WebCrypto. |
 | `next/og` | `workers-og` (satori + resvg WASM), fed a plain element tree | `next/og` doesn't run in a static export. The Space Grotesk font is served from `/public/fonts`, so nothing is fetched from Google at runtime. |
 | `/goals/[id]`, `/reflection/[month]` | `/goals/view?id=…`, `/reflection?month=…` | Dynamic per-user segments can't be pre-rendered in a static export; this is the same pattern the portfolio uses for `/work/view`. |
 | pnpm | npm | The portfolio uses npm and `package-lock.json`. |
 | `.env.example` | `.dev.vars.example` | Wrangler reads local secrets from `.dev.vars`. Production secrets are encrypted variables on the Pages project. |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `VAPID_PUBLIC_KEY`, returned by `GET /api/v1/me` | A static export bakes public env vars at build time; serving the key from the API keeps one source of truth. |
 | `src/` folder | `app/`, `components/`, `lib/`, `server/`, `functions/` at the root | Same layout as the portfolio. Pure business rules live in `lib/domain/` (the prompt's `src/lib/domain/`). |
 | e2e with a Postgres service container | e2e against `wrangler pages dev` with a fresh local D1 | Production is D1, so tests use the same engine locally. |
 
@@ -51,3 +49,7 @@ Next.js static export emits inline bootstrap scripts and can't attach per-reques
 - The portfolio's project card gained an optional `href`: when set, the card opens it directly (Steady → `/steady`) instead of the case-study page.
 - The portfolio's project cards have no cover images, so the card matches the existing ones (title, kicker, summary, links) instead of adding a screenshot. The landing page here uses the real screenshot.
 - Admin: the portfolio admin panel gets a **Habits** tab. Its Pages Function (`functions/api/habits-admin/[[path]].ts`) checks the portfolio owner's existing admin session, then calls this app's `/api/admin/*` with a shared bearer secret (`ADMIN_API_TOKEN`) server-to-server. The secret never reaches a browser.
+
+## No reminders
+
+The owner chose to have **no reminders of any kind** (no Web Push, no email), to avoid running a mail sender. The streak-at-risk rule (8D) survives only as the in-app banner on Today. The push endpoints, Settings section, onboarding step and service-worker push handlers were removed; the service worker remains only so the app can be installed, and it unsubscribes any push subscription left from earlier versions. The scheduler still runs every 15 minutes for auto-freezes and cleanup.

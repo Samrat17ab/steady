@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeCorrelations, strengthOf } from "@/lib/domain/correlations";
 import { addDays } from "@/lib/domain/dates";
-import { nudgeMessage, selectNudge, type NudgeUser } from "@/lib/domain/nudges";
+import { bannerAtRisk, type NudgeUser } from "@/lib/domain/nudges";
 import type { MindsetLog } from "@/lib/domain/types";
 import { fill, habit, map } from "./helpers";
 
@@ -59,37 +59,22 @@ describe("correlations (8A)", () => {
   });
 });
 
-describe("nudges (8D)", () => {
-  const user: NudgeUser = { timezone: "UTC", nudgeEnabled: true, nudgeTime: "20:00", nudgeMinStreak: 2, lastNudgedDate: null };
+describe("streak-at-risk banner (in-app only)", () => {
+  const user: NudgeUser = { timezone: "UTC", nudgeEnabled: false, nudgeTime: "20:00", nudgeMinStreak: 2, lastNudgedDate: null };
   const h = habit({ name: "Read 10 pages" });
   const maps = new Map([["h1", map(fill("2026-03-20", "2026-03-30"))]]);
 
-  it("sends after nudgeTime, not before", () => {
-    expect(selectNudge(user, [h], maps, new Date("2026-03-31T19:59:00Z"))).toBeNull();
-    expect(selectNudge(user, [h], maps, new Date("2026-03-31T20:00:00Z"))?.habits[0].streak).toBe(11);
+  it("shows after the evening time, not before", () => {
+    expect(bannerAtRisk(user, [h], maps, new Date("2026-03-31T19:59:00Z"))).toEqual([]);
+    expect(bannerAtRisk(user, [h], maps, new Date("2026-03-31T20:00:00Z"))[0].streak).toBe(11);
   });
 
-  it("sends once per local day", () => {
-    expect(selectNudge({ ...user, lastNudgedDate: "2026-03-31" }, [h], maps, new Date("2026-03-31T21:00:00Z"))).toBeNull();
+  it("respects the minimum streak", () => {
+    expect(bannerAtRisk({ ...user, nudgeMinStreak: 20 }, [h], maps, new Date("2026-03-31T21:00:00Z"))).toEqual([]);
   });
 
-  it("respects nudgeMinStreak", () => {
-    expect(selectNudge({ ...user, nudgeMinStreak: 20 }, [h], maps, new Date("2026-03-31T21:00:00Z"))).toBeNull();
-  });
-
-  it("a missed tick still sends later that evening", () => {
-    expect(selectNudge(user, [h], maps, new Date("2026-03-31T23:45:00Z"))).not.toBeNull();
-  });
-
-  it("writes kind messages", () => {
-    expect(nudgeMessage([{ habitId: "a", name: "Read 10 pages", streak: 12 }])).toEqual({
-      title: "12-day streak at risk",
-      body: "Read 10 pages isn't checked yet today. One tap keeps it going.",
-    });
-    expect(nudgeMessage([
-      { habitId: "a", name: "Read 10 pages", streak: 5 },
-      { habitId: "b", name: "Gym", streak: 4 },
-      { habitId: "c", name: "Meditation", streak: 3 },
-    ]).body).toBe("Read 10 pages, Gym and 1 more.");
+  it("disappears once today is checked", () => {
+    const done = new Map([["h1", map({ ...fill("2026-03-20", "2026-03-31") })]]);
+    expect(bannerAtRisk(user, [h], done, new Date("2026-03-31T21:00:00Z"))).toEqual([]);
   });
 });

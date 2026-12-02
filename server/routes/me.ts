@@ -21,14 +21,12 @@ export async function getMe(ctx: AuthedCtx) {
     sessions: sessions.results.map((s) => ({ id: s.id, label: s.user_agent, createdAt: s.created_at, lastSeenAt: s.last_seen_at, current: s.id === ctx.session.sessionId })),
     signupOpen: await signupOpen(ctx.env),
     demoEnabled: await demoEnabled(ctx.env),
-    vapidPublicKey: ctx.env.VAPID_PUBLIC_KEY ?? null,
     portfolioUrl: ctx.env.PORTFOLIO_URL ?? null,
   });
 }
 
 export async function patchMe(ctx: AuthedCtx) {
   const body = parse(mePatch, await readJson(ctx.request));
-  if (body.nudgeEnabled && ctx.session.user.is_demo) notInDemo(ctx.session);
   const sets: string[] = [];
   const values: unknown[] = [];
   const add = (col: string, v: unknown) => {
@@ -39,7 +37,6 @@ export async function patchMe(ctx: AuthedCtx) {
   if (body.timezone !== undefined) add("timezone", body.timezone);
   if (body.weekStart !== undefined) add("week_start", body.weekStart);
   if (body.autoFreeze !== undefined) add("auto_freeze", body.autoFreeze ? 1 : 0);
-  if (body.nudgeEnabled !== undefined) add("nudge_enabled", body.nudgeEnabled ? 1 : 0);
   if (body.nudgeTime !== undefined) add("nudge_time", body.nudgeTime);
   if (body.nudgeMinStreak !== undefined) add("nudge_min_streak", body.nudgeMinStreak);
   if (body.onboarded) add("onboarded_at", Date.now());

@@ -72,9 +72,6 @@ add("GET", "/reflections", insights.listReflections);
 add("GET", "/reflections/:month", insights.getReflection);
 add("PUT", "/reflections/:month", insights.putReflection);
 
-add("POST", "/push/subscribe", extras.subscribe);
-add("DELETE", "/push/subscribe", extras.unsubscribe);
-add("POST", "/push/test", extras.testPush);
 add("GET", "/tokens", extras.listTokens);
 add("POST", "/tokens", extras.createToken);
 add("DELETE", "/tokens/:id", extras.revokeToken);
