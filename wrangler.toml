@@ -1,0 +1,16 @@
+name = "steady-habits"
+compatibility_date = "2026-09-25"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./out"
+
+[vars]
+SIGNUP_MODE = "open"
+DEMO_ENABLED = "true"
+PORTFOLIO_URL = "https://samratlamsal24.com.np"
+
+# Create with: npx wrangler d1 create steady-db  (then paste the id below)
+[[d1_databases]]
+binding = "DB"
+database_name = "steady-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

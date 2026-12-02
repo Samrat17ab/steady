@@ -1,0 +1,15 @@
+# Local secrets for `wrangler pages dev`. Copy to .dev.vars (gitignored).
+# Generate values with: node scripts/generate-secrets.mjs
+# In production set the same names as encrypted variables in the Cloudflare Pages project.
+
+# Public URL of the app, used for origin checks and links (leave empty locally).
+APP_URL=
+# Shared secret for POST /api/cron/tick (32+ random characters).
+CRON_SECRET=
+# Shared secret the portfolio admin panel uses to call /api/admin/* (32+ characters).
+ADMIN_API_TOKEN=
+# Web Push keys (P-256, base64url).
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+# mailto: subject for Web Push (never shown in the UI).
+VAPID_SUBJECT=mailto:you@example.com

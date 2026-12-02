@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   Design tokens (section 4). Dark only: near-black surfaces and a single
+   blue accent for everything that means "done" or "selected". Components
+   read these through Tailwind utilities (bg-surface, text-muted, …);
+   never hard-code colours in components.
+   ===================================================================== */
+:root {
+  --c-bg: #0a0b0e;
+  --c-surface: #121419;
+  --c-surface-2: #181b21;
+  --c-border: rgba(255, 255, 255, 0.06);
+  --c-border-strong: rgba(255, 255, 255, 0.1);
+  --c-text: #f2f4f8;
+  --c-muted: #8a92a3;
+  --c-label: #767f92;
+  --c-dim: #4b5263;
+  --c-accent: #3d8bfd;
+  --c-accent-hover: #5a9dff;
+  --c-accent-press: #2b74e6;
+  --c-accent-soft: rgba(61, 139, 253, 0.14);
+  --c-accent-glow: rgba(61, 139, 253, 0.45);
+  --c-on-accent: #06101f;
+  --c-frozen: #cbd5e1;
+  --c-danger: #f2675e;
+  --c-flame: #ff8a3d;
+  --c-star: #ffc940;
+  --c-violet: #a78bfa;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-border: var(--c-border);
+  --color-border-strong: var(--c-border-strong);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-label: var(--c-label);
+  --color-dim: var(--c-dim);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-press: var(--c-accent-press);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-accent-glow: var(--c-accent-glow);
+  --color-on-accent: var(--c-on-accent);
+  --color-frozen: var(--c-frozen);
+  --color-danger: var(--c-danger);
+  --color-flame: var(--c-flame);
+  --color-star: var(--c-star);
+  --color-violet: var(--c-violet);
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+  --radius-card: 20px;
+  --radius-inner: 13px;
+  --shadow-glow: 0 0 12px var(--c-accent-glow);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--c-bg);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Every number uses tabular figures. */
+.num,
+.font-display {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible focus ring: 2px accent with 2px offset. */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.micro {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-label);
+  font-weight: 600;
+}
+
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-card);
+}
+
+.scroll-x {
+  position: relative; /* keeps absolutely positioned (sr-only) descendants inside the clip */
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-dim) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Micro labels on the lighter surface-2 need the muted tone to keep 4.5:1. */
+.bg-surface-2 .micro,
+.bg-surface-2.micro {
+  color: var(--c-muted);
+}

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/", "/login", "/signup", "/today", "/today/*", "/habits", "/habits/*", "/tasks", "/tasks/*", "/goals", "/goals/*", "/insights", "/insights/*", "/reflection", "/reflection/*", "/settings", "/settings/*", "/api/*"],
+  "exclude": ["/_next/*", "/fonts/*", "/icons/*"]
+}
